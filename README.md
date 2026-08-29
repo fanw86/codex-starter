@@ -18,6 +18,7 @@ codex-start.cmd                              launch codex with the defaults from
 codex-start.cmd list                         list the models the proxy actually serves
 codex-start.cmd <base_url> <api_key> [model] one-off override
 codex-start.cmd -- <codex args...>           forward extra args, e.g. -- --full-auto
+codex-start.cmd --yolo                       a flag as the first arg forwards everything to codex
 ```
 
 Configuration precedence: positional args > environment variables > file defaults.

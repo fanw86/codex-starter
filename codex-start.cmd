@@ -8,6 +8,7 @@ REM    codex-start.cmd                          use defaults below
 REM    codex-start.cmd list                     list models served by the proxy
 REM    codex-start.cmd <base_url> <api_key> [model]
 REM    codex-start.cmd -- <codex args...>       pass extra args to codex
+REM    codex-start.cmd --yolo ...               flags as first arg are forwarded too
 REM
 REM  You can also pre-set CLIPROXY_BASE_URL / CLIPROXY_API_KEY /
 REM  CLIPROXY_MODEL / CLIPROXY_WIRE_API as environment variables.
@@ -20,8 +21,13 @@ if not defined CLIPROXY_MODEL    set "CLIPROXY_MODEL=gpt-5.2-codex"
 REM wire_api: "responses" (recommended for gpt-5 codex models) or "chat"
 if not defined CLIPROXY_WIRE_API set "CLIPROXY_WIRE_API=responses"
 
-REM ---- positional overrides (skipped when first arg is "--") ----
-if not "%~1"=="--" (
+REM ---- first arg starting with "-" means: forward ALL args to codex ----
+set "FIRST_ARG=%~1"
+set "FORWARD_ALL="
+if defined FIRST_ARG if not "%FIRST_ARG%"=="--" if "%FIRST_ARG:~0,1%"=="-" set "FORWARD_ALL=1"
+
+REM ---- positional overrides (skipped for "--" or flag-style first arg) ----
+if not "%~1"=="--" if not defined FORWARD_ALL (
     if not "%~1"=="" if not "%~1"=="list" set "CLIPROXY_BASE_URL=%~1"
     if not "%~2"=="" set "CLIPROXY_API_KEY=%~2"
     if not "%~3"=="" set "CLIPROXY_MODEL=%~3"
@@ -35,12 +41,13 @@ if "%~1"=="list" (
     exit /b %ERRORLEVEL%
 )
 
-REM ---- collect extra args after "--" to forward to codex ----
+REM ---- collect extra args to forward to codex (after "--", or all if flag-style) ----
 set "EXTRA_ARGS="
 set "PASSED_DASH="
 :parse_args
 if "%~1"=="" goto args_done
 if "%PASSED_DASH%"=="1" set "EXTRA_ARGS=%EXTRA_ARGS% "%~1""
+if defined FORWARD_ALL set "EXTRA_ARGS=%EXTRA_ARGS% "%~1""
 if "%~1"=="--" set "PASSED_DASH=1"
 shift
 goto parse_args
